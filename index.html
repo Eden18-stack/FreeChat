@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplayer Chat</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: linear-gradient(to right, #1f4037, #99f2c8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  #chat-container {
+    width: 400px;
+    max-width: 90%;
+    height: 600px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,0,0,0.3);
+  }
+  #chat-box {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    color: white;
+  }
+  #input-container {
+    display: flex;
+  }
+  #chat-input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 0 0 0 20px;
+    outline: none;
+  }
+  #send-btn {
+    padding: 10px 15px;
+    border: none;
+    background: #4caf50;
+    color: white;
+    cursor: pointer;
+    border-radius: 0 0 20px 0;
+  }
+  .message {
+    margin-bottom: 10px;
+    padding: 5px 10px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    max-width: 80%;
+    word-wrap: break-word;
+  }
+</style>
+</head>
+<body>
+
+<div id="chat-container">
+  <div id="chat-box"></div>
+  <div id="input-container">
+    <input type="text" id="chat-input" placeholder="Type a message...">
+    <button id="send-btn">Send</button>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+  // 🔑 REPLACE WITH YOUR FIREBASE CONFIG
+  const firebaseConfig = {
+    apiKey: "AIzaSyBq0rB67pqn_qg5XO6WGOEWSKaBtYyAxbg",
+    authDomain: "my-chat-d2c61.firebaseapp.com",
+    projectId: "my-chat-d2c61",
+    storageBucket: "my-chat-d2c61.firebasestorage.app",
+    messagingSenderId: "32138660270",
+    appId: "1:32138660270:web:07819edf1df2e0a38be03f"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const chatBox = document.getElementById("chat-box");
+  const input = document.getElementById("chat-input");
+  const sendBtn = document.getElementById("send-btn");
+
+  // Send message
+  sendBtn.onclick = () => {
+    const text = input.value.trim();
+    if(text){
+      db.collection("messages").add({
+        text: text,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      input.value = "";
+    }
+  };
+
+  // Receive messages in real-time
+  db.collection("messages")
+    .orderBy("timestamp")
+    .onSnapshot(snapshot => {
+      chatBox.innerHTML = "";
+      snapshot.forEach(doc => {
+        const msgDiv = document.createElement("div");
+        msgDiv.textContent = doc.data().text;
+        msgDiv.className = "message";
+        chatBox.appendChild(msgDiv);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    });
+
+  // Enter key to send
+  input.addEventListener("keydown", (e) => {
+    if(e.key === "Enter") sendBtn.click();
+  });
+</script>
+
+</body>
+</html>
